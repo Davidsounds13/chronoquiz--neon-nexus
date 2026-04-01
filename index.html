@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizForce - Premium Quiz Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff41;
+            --secondary: #ff006e;
+            --tertiary: #00d9ff;
+            --accent: #ffbe0b;
+            --dark: #0a0e27;
+            --darker: #050812;
+            --surface: #1a1f3a;
+            --surface-light: #252d4a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b5c8;
+            --border: #2a3456;
+            --correct: #00ff41;
+            --wrong: #ff006e;
+            --warning: #ffbe0b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1045 50%, var(--dark) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 255, 65, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(0, 217, 255, 0.05) 0%, transparent 50%);
+            animation: pulseGradient 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes pulseGradient {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Grid pattern overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(0, 255, 65, 0.02) 25%, rgba(0, 255, 65, 0.02) 26%, transparent 27%, transparent 74%, rgba(0, 255, 65, 0.02) 75%, rgba(0, 255, 65, 0.02) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(0, 255, 65, 0.02) 25%, rgba(0, 255, 65, 0.02) 26%, transparent 27%, transparent 74%, rgba(0, 255, 65, 0.02) 75%, rgba(0, 255, 65, 0.02) 76%, transparent 77%, transparent);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .screen {
+            width: 100%;
+            max-width: 900px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.320, 1);
+            pointer-events: none;
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        /* ==================== START SCREEN ==================== */
+        .start-screen {
+            text-align: center;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--tertiary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 3px;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            animation: glowPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 255, 65, 0.4)); }
+            50% { filter: drop-shadow(0 0 20px rgba(0, 255, 65, 0.6)); }
+        }
+
+        .tagline {
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            color: var(--tertiary);
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, var(--surface-light) 0%, var(--surface) 100%);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .category-card:hover::before {
+            left: 100%;
+        }
+
+        .category-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.2), 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .category-icon {
+            font-size: 2.5rem;
+        }
+
+        .category-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+        }
+
+        .category-count {
+            font-size: 0.8rem;
+            color: var(--tertiary);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--tertiary) 100%);
+            color: var(--darker);
+            border: none;
+            padding: 16px 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5), 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-button:active {
+            transform: scale(0.98);
+        }
+
+        /* ==================== QUIZ SCREEN ==================== */
+        .quiz-screen {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .quiz-category {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--tertiary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .quiz-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .timer-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .timer {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            padding: 10px 18px;
+            background: var(--surface-light);
+            border: 2px solid var(--tertiary);
+            border-radius: 8px;
+            min-width: 80px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .timer.warning {
+            border-color: var(--warning);
+            color: var(--warning);
+            box-shadow: 0 0 20px rgba(255, 190, 11, 0.4);
+            animation: timerWarning 0.5s ease-in-out;
+        }
+
+        .timer.danger {
+            border-color: var(--wrong);
+            color: var(--wrong);
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.5);
+            animation: timerDanger 0.2s ease-in-out;
+        }
+
+        @keyframes timerWarning {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes timerDanger {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .progress-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .progress-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--surface-light);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--tertiary));
+            border-radius: 4px;
+            transition: width 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+
+        .question-container {
+            background: linear-gradient(135deg, rgba(37, 45, 74, 0.5) 0%, rgba(26, 31, 58, 0.5) 100%);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .question-number {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--tertiary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 35px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option {
+            background: linear-gradient(135deg, var(--surface-light) 0%, var(--surface) 100%);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--tertiary);
+            transform: scaleY(0);
+            transform-origin: center;
+            transition: transform 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: var(--tertiary);
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(0, 217, 255, 0.05) 100%);
+            transform: translateX(8px);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        .option:hover::before {
+            transform: scaleY(1);
+        }
+
+        .option-letter {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 30px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .option.correct {
+            border-color: var(--correct);
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.15) 0%, rgba(0, 255, 65, 0.05) 100%);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
+            animation: correctPulse 0.6s ease-out;
+        }
+
+        .option.wrong {
+            border-color: var(--wrong);
+            background: linear-gradient(135deg, rgba(255, 0, 110, 0.15) 0%, rgba(255, 0, 110, 0.05) 100%);
+            box-shadow: 0 0 25px rgba(255, 0, 110, 0.4);
+            animation: wrongShake 0.4s ease-out;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 255, 65, 0.4);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 35px 10px rgba(0, 255, 65, 0.2);
+            }
+            100% {
+                box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
+                transform: scale(1.02);
+            }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ==================== RESULTS SCREEN ==================== */
+        .results-screen {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .results-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--tertiary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.1) 0%, rgba(0, 217, 255, 0.1) 100%);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.3), inset 0 0 40px rgba(0, 255, 65, 0.1);
+            animation: scoreEntry 0.8s cubic-bezier(0.23, 1, 0.320, 1);
+        }
+
+        @keyframes scoreEntry {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .final-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .score-max {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .score-breakdown {
+            background: linear-gradient(135deg, var(--surface-light) 0%, var(--surface) 100%);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            text-align: left;
+        }
+
+        .breakdown-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .breakdown-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .breakdown-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .breakdown-item.correct .breakdown-value {
+            color: var(--correct);
+        }
+
+        .breakdown-item.wrong .breakdown-value {
+            color: var(--wrong);
+        }
+
+        .breakdown-item.accuracy .breakdown-value {
+            color: var(--tertiary);
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .result-message strong {
+            color: var(--primary);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-retry {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--wrong) 100%);
+            color: var(--text-primary);
+            border: none;
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px rgba(255, 0, 110, 0.5), 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-home {
+            background: linear-gradient(135deg, var(--surface-light) 0%, var(--surface) 100%);
+            color: var(--tertiary);
+            border: 2px solid var(--tertiary);
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-home:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            transform: translateY(-4px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3rem;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .question-text {
+                font-size: 1.3rem;
+            }
+
+            .question-container {
+                padding: 25px 20px;
+            }
+
+            .score-circle {
+                width: 150px;
+                height: 150px;
+            }
+
+            .final-score {
+                font-size: 2.5rem;
+            }
+
+            .results-title {
+                font-size: 2rem;
+            }
+
+            .score-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-retry,
+            .btn-home {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div class="screen start-screen active">
+            <div class="logo">QUIZFORCE</div>
+            <div class="tagline">Test Your Knowledge</div>
+            
+            <div class="categories-grid" id="categoriesGrid">
+                <div class="category-card" data-category="science">
+                    <div class="category-icon">🔬</div>
+                    <div class="category-name">Science</div>
+                    <div class="category-count">3 Questions</div>
+                </div>
+                <div class="category-card" data-category="history">
+                    <div class="category-icon">📚</div>
+                    <div class="category-name">History</div>
+                    <div class="category-count">3 Questions</div>
+                </div>
+                <div class="category-card" data-category="popculture">
+                    <div class="category-icon">🎬</div>
+                    <div class="category-name">Pop Culture</div>
+                    <div class="category-count">4 Questions</div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="start-button" id="startBtn">Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="screen quiz-screen">
+            <div class="quiz-header">
+                <div class="quiz-category" id="currentCategory"></div>
+                <div class="quiz-score">Score: <span id="scoreDisplay">0</span></div>
+                <div class="timer-container">
+                    <div class="timer" id="timer">15</div>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progress</span>
+                    <span id="progressText">1/10</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options-grid" id="optionsGrid"></div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="screen results-screen">
+            <div class="results-title">Quiz Complete!</div>
+            <div class="results-subtitle">Here's How You Did</div>
+            
+            <div class="score-circle">
+                <div class="final-score" id="finalScore">0</div>
+                <div class="score-max">out of 10</div>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="score-breakdown">
+                <div class="breakdown-item correct">
+                    <div class="breakdown-label">Correct</div>
+                    <div class="breakdown-value" id="breakdownCorrect">0</div>
+                </div>
+                <div class="breakdown-item wrong">
+                    <div class="breakdown-label">Wrong</div>
+                    <div class="breakdown-value" id="breakdownWrong">0</div>
+                </div>
+                <div class="breakdown-item accuracy">
+                    <div class="breakdown-label">Accuracy</div>
+                    <div class="breakdown-value" id="breakdownAccuracy">0%</div>
+                </div>
+                <div class="breakdown-item" style="color: var(--tertiary);">
+                    <div class="breakdown-label">Category</div>
+                    <div class="breakdown-value" id="breakdownCategory" style="color: var(--secondary);">—</div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-retry" id="retryBtn">Try Again</button>
+                <button class="btn-home" id="homeBtn">Back Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Questions Database
+        const quizDatabase = {
+            science: [
+                {
+                    question: "What is the chemical symbol for gold?",
+                    options: ["Au", "Gd", "Go", "Ag"],
+                    correct: 0
+                },
+                {
+                    question: "Which planet is known as the Red Planet?",
+                    options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                    correct: 1
+                },
+                {
+                    question: "What is the speed of light in vacuum?",
+                    options: ["3 × 10⁸ km/s", "3 × 10⁸ m/s", "3 × 10⁵ km/s", "3 × 10⁵ m/s"],
+                    correct: 1
+                }
+            ],
+            history: [
+                {
+                    question: "In what year did the Titanic sink?",
+                    options: ["1912", "1915", "1920", "1905"],
+                    correct: 0
+                },
+                {
+                    question: "Who was the first President of the United States?",
+                    options: ["Thomas Jefferson", "George Washington", "John Adams", "Benjamin Franklin"],
+                    correct: 1
+                },
+                {
+                    question: "Which empire built the Great Wall of China?",
+                    options: ["Ming Dynasty", "Han Dynasty", "Qin Dynasty", "Yuan Dynasty"],
+                    correct: 0
+                }
+            ],
+            popculture: [
+                {
+                    question: "Which movie won the Academy Award for Best Picture in 2023?",
+                    options: ["Oppenheimer", "Barbie", "Killers of the Flower Moon", "Poor Things"],
+                    correct: 0
+                },
+                {
+                    question: "What is the name of the wizard in the Harry Potter series?",
+                    options: ["Harry Styles", "Harry Dresden", "Harry Potter", "Harry Houdini"],
+                    correct: 2
+                },
+                {
+                    question: "Who sang 'Blinding Lights'?",
+                    options: ["Drake", "The Weeknd", "Travis Scott", "Post Malone"],
+                    correct: 1
+                },
+                {
+                    question: "What year was the first iPhone released?",
+                    options: ["2005", "2007", "2009", "2010"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // Game State
+        const gameState = {
+            currentCategory: null,
+            currentQuestionIndex: 0,
+            score: 0,
+            selectedAnswers: [],
+            timeRemaining: 15,
+            timerInterval: null,
+            answered: false,
+            questionsPool: []
+        };
+
+        // Utility Functions
+        function getElementByScreen(selector) {
+            return document.querySelector(selector);
+        }
+
+        function switchScreen(screenIndex) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.querySelectorAll('.screen')[screenIndex].classList.add('active');
+        }
+
+        function formatCategoryName(category) {
+            const names = {
+                science: '🔬 Science',
+                history: '📚 History',
+                popculture: '🎬 Pop Culture'
+            };
+            return names[category] || category;
+        }
+
+        // Initialize Start Screen
+        function initializeStartScreen() {
+            const categoriesGrid = document.getElementById('categoriesGrid');
+            categoriesGrid.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const category = card.dataset.category;
+                    startQuiz(category);
+                });
+            });
+        }
+
+        // Start Quiz
+        function startQuiz(category) {
+            gameState.currentCategory = category;
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+            gameState.selectedAnswers = [];
+            gameState.questionsPool = [...quizDatabase[category]];
+
+            switchScreen(1);
+            loadQuestion();
+            updateCategoryDisplay();
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const question = gameState.questionsPool[gameState.currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = 
+                `Question ${gameState.currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div>${option}</div>
+                `;
+                
+                optionDiv.addEventListener('click', () => selectOption(index));
+                optionsGrid.appendChild(optionDiv);
+            });
+
+            gameState.answered = false;
+            gameState.timeRemaining = 15;
+            startTimer();
+            updateProgress();
+        }
+
+        // Select Option
+        function selectOption(index) {
+            if (gameState.answered) return;
+            
+            gameState.answered = true;
+            clearInterval(gameState.timerInterval);
+            
+            const question = gameState.questionsPool[gameState.currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            gameState.selectedAnswers.push(index);
+            
+            options.forEach((option, i) => {
+                option.classList.add('disabled');
+            });
+            
+            const selectedOption = options[index];
+            const isCorrect = index === question.correct;
+            
+            if (isCorrect) {
+                selectedOption.classList.add('correct');
+                gameState.score++;
+                document.getElementById('scoreDisplay').textContent = gameState.score;
+            } else {
+                selectedOption.classList.add('wrong');
+                options[question.correct].classList.add('correct');
+            }
+            
+            setTimeout(() => {
+                if (gameState.currentQuestionIndex < gameState.questionsPool.length - 1) {
+                    gameState.currentQuestionIndex++;
+                    loadQuestion();
+                } else {
+                    endQuiz();
+                }
+            }, 2000);
+        }
+
+        // Timer Management
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer');
+            
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeRemaining--;
+                timerDisplay.textContent = gameState.timeRemaining;
+                
+                timerDisplay.classList.remove('warning', 'danger');
+                
+                if (gameState.timeRemaining <= 5) {
+                    timerDisplay.classList.add('danger');
+                } else if (gameState.timeRemaining <= 10) {
+                    timerDisplay.classList.add('warning');
+                }
+                
+                if (gameState.timeRemaining <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    if (!gameState.answered) {
+                        gameState.selectedAnswers.push(-1);
+                        selectOption(-1);
+                    }
+                }
+            }, 1000);
+        }
+
+        // Update Progress
+        function updateProgress() {
+            const progress = ((gameState.currentQuestionIndex) / gameState.questionsPool.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = 
+                `${gameState.currentQuestionIndex + 1}/${gameState.questionsPool.length}`;
+        }
+
+        // Update Category Display
+        function updateCategoryDisplay() {
+            document.getElementById('currentCategory').textContent = 
+                formatCategoryName(gameState.currentCategory);
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+        }
+
+        // End Quiz
+        function endQuiz() {
+            const correct = gameState.score;
+            const wrong = gameState.questionsPool.length - correct;
+            const accuracy = Math.round((correct / gameState.questionsPool.length) * 100);
+            
+            const categoryNames = {
+                science: 'Science',
+                history: 'History',
+                popculture: 'Pop Culture'
+            };
+            
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('breakdownCorrect').textContent = correct;
+            document.getElementById('breakdownWrong').textContent = wrong;
+            document.getElementById('breakdownAccuracy').textContent = accuracy + '%';
+            document.getElementById('breakdownCategory').textContent = categoryNames[gameState.currentCategory];
+            
+            let message = '';
+            if (accuracy === 100) {
+                message = '<strong>Perfect Score!</strong> You\'re a true trivia champion!';
+            } else if (accuracy >= 80) {
+                message = '<strong>Excellent!</strong> Outstanding performance!';
+            } else if (accuracy >= 60) {
+                message = '<strong>Good Job!</strong> You\'re on your way to mastery.';
+            } else if (accuracy >= 40) {
+                message = '<strong>Not Bad!</strong> Keep practicing to improve.';
+            } else {
+                message = '<strong>Keep Learning!</strong> Try again to boost your score.';
+            }
+            
+            document.getElementById('resultMessage').innerHTML = message;
+            
+            switchScreen(2);
+        }
+
+        // Button Event Listeners
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            startQuiz(gameState.currentCategory);
+        });
+
+        document.getElementById('homeBtn').addEventListener('click', () => {
+            switchScreen(0);
+        });
+
+        // Initialize
+        initializeStartScreen();
+    </script>
+</body>
+</html>
